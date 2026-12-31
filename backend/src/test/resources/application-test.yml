@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:streetfoodgo;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+
+MAIL_USERNAME: test
+MAIL_PASSWORD: test
+JWT_SECRET: test-only-placeholder-012345678901234567890123456789
+ORS_API_KEY: test
+GEOCODING_API_KEY: test
+PHONE_TESTING: true
+
+app:
+  initialization:
+    enabled: false
