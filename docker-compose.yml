@@ -3,30 +3,41 @@ name: backend
 services:
   db:
     image: postgres:16
-    env_file: ./backend/.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-streetfoodgodb}
+      POSTGRES_USER: ${POSTGRES_USER:-streetfoodgousr}
+      # The official postgres image reads the password from this file.
+      # Do NOT also set POSTGRES_PASSWORD: the two are mutually exclusive.
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password # short syntax -> /run/secrets/db_password
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   app:
-    build: ./backend
-    restart: unless-stopped
-    env_file: ./backend/.env
-    environment:
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      NOC_BASE_URL: http://host.docker.internal:8081
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "8080:8080"
-    depends_on:
-      db:
-        condition: service_healthy
+      build: ./backend
+      restart: unless-stopped
+      env_file: ./backend/.env
+      environment:
+        POSTGRES_HOST: db
+        POSTGRES_PORT: "5432"
+        NOC_BASE_URL: http://host.docker.internal:8081
+        SPRING_CONFIG_IMPORT: optional:configtree:/run/secrets/
+      secrets:
+        - source: db_password
+          target: POSTGRES_PASSWORD
+      extra_hosts:
+        - "host.docker.internal:host-gateway"
+      ports:
+        - "8080:8080"
+      depends_on:
+        db:
+          condition: service_healthy
 
   # nginx:
     # image: nginx:stable-alpine
@@ -59,3 +70,6 @@ volumes:
 # networks:
 #   cloudflare-net:
 #     external: true
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt # in .gitignore, never commit it

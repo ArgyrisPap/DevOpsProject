@@ -9,3 +9,7 @@ target/
 
 # Local enviroment
 .env
+.env.*
+
+# Compose secrets
+secrets/
