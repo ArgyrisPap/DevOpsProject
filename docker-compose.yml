@@ -6,11 +6,9 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-streetfoodgodb}
       POSTGRES_USER: ${POSTGRES_USER:-streetfoodgousr}
-      # The official postgres image reads the password from this file.
-      # Do NOT also set POSTGRES_PASSWORD: the two are mutually exclusive.
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     secrets:
-      - db_password # short syntax -> /run/secrets/db_password
+      - db_password 
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -26,13 +24,14 @@ services:
       environment:
         POSTGRES_HOST: db
         POSTGRES_PORT: "5432"
-        NOC_BASE_URL: http://host.docker.internal:8081
+        # NOC_BASE_URL: http://host.docker.internal:8081
+        NOC_ENABLED: "false"
         SPRING_CONFIG_IMPORT: optional:configtree:/run/secrets/
       secrets:
         - source: db_password
           target: POSTGRES_PASSWORD
-      extra_hosts:
-        - "host.docker.internal:host-gateway"
+      # extra_hosts:
+        # - "host.docker.internal:host-gateway"
       ports:
         - "8080:8080"
       depends_on:
@@ -72,4 +71,4 @@ volumes:
 #     external: true
 secrets:
   db_password:
-    file: ./secrets/db_password.txt # in .gitignore, never commit it
+    file: ./secrets/db_password.txt

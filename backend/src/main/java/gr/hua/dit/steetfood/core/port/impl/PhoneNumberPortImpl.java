@@ -19,6 +19,9 @@ public class PhoneNumberPortImpl implements PhoneNumberPort {
     @Value("${external.noc.base-url}")
     private String nocBaseUrl;
 
+    @Value("${external.noc.enabled:false}")
+    private boolean nocEnabled;
+
     public PhoneNumberPortImpl(final RestTemplate restTemplate) {
         if (restTemplate == null) throw new NullPointerException();
         this.restTemplate = restTemplate;
@@ -29,6 +32,16 @@ public class PhoneNumberPortImpl implements PhoneNumberPort {
         if (rawPhoneNumber == null) throw new NullPointerException();
         if (rawPhoneNumber.isBlank()) throw new IllegalArgumentException();
 
+        if (!nocEnabled) {
+            System.out.println("[NOC DISABLED] Skipping phone validation: " + rawPhoneNumber);
+
+            return new PhoneNumberValidationResult(
+                    rawPhoneNumber,
+                    false,
+                    "skipped",
+                    null
+            );
+        }
         // HTTP Request
         // --------------------------------------------------
 

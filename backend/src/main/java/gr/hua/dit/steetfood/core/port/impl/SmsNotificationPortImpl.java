@@ -23,6 +23,9 @@ public class SmsNotificationPortImpl implements SmsNotificationPort {
     @Value ("${external.noc.base-url}")
     private String nocBaseUrl;
 
+    @Value("${external.noc.enabled:false}")
+    private boolean nocEnabled;
+
     public SmsNotificationPortImpl(final RestTemplate restTemplate) {
         if (restTemplate == null) throw new NullPointerException();
         this.restTemplate = restTemplate;
@@ -35,6 +38,15 @@ public class SmsNotificationPortImpl implements SmsNotificationPort {
         if (e164.isBlank()) throw new IllegalArgumentException();
         if (content == null) throw new NullPointerException();
         if (content.isBlank()) throw new IllegalArgumentException();
+
+        if (!nocEnabled) {
+            System.out.println("========== MOCK SMS ==========");
+            System.out.println("To: " + e164);
+            System.out.println("Message: " + content);
+            System.out.println("==============================");
+
+            return true;
+        }
 
         // Headers
         // --------------------------------------------------

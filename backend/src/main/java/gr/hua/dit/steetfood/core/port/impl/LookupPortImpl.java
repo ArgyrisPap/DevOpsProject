@@ -22,6 +22,9 @@ public class LookupPortImpl implements LookupPort {
     @Value("${external.noc.base-url}")
     private String nocBaseUrl;
 
+    @Value("${external.noc.enabled:false}")
+    private boolean nocEnabled;
+
     public LookupPortImpl(final RestTemplate restTemplate) {
         if (restTemplate == null) throw new NullPointerException();
         this.restTemplate = restTemplate;
@@ -32,6 +35,11 @@ public class LookupPortImpl implements LookupPort {
         if (huaId == null) throw new NullPointerException();
         if (huaId.isBlank()) throw new IllegalArgumentException();
 
+        // NOC disabled
+        if (!nocEnabled) {
+            System.out.println("[NOC DISABLED] Skipping person lookup: " + huaId);
+            return Optional.empty();
+        }
         // HTTP Request
         // --------------------------------------------------
 

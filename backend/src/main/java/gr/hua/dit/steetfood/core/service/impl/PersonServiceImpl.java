@@ -105,10 +105,15 @@ public class PersonServiceImpl implements PersonService {
 
         final PhoneNumberValidationResult phoneNumberValidationResult
             = this.phoneNumberPort.validate(mobilePhoneNumber);
-        if (!phoneNumberValidationResult.isValidMobile()) {
-            return CreatePersonResult.fail("Mobile Phone Number is not valid");
+        if (phoneNumberValidationResult.isSkipped()) {
+            LOGGER.info("Phone validation skipped (NOC disabled)");
+        } else {
+            if (!phoneNumberValidationResult.isValidMobile()) {
+                return CreatePersonResult.fail("Mobile Phone Number is not valid");
+            }
+
+            mobilePhoneNumber = phoneNumberValidationResult.e164();
         }
-        mobilePhoneNumber = phoneNumberValidationResult.e164();
 
         // --------------------------------------------------
 

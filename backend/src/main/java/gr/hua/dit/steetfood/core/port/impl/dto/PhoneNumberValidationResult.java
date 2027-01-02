@@ -19,4 +19,8 @@ public record PhoneNumberValidationResult(
         if (this.type == null) return false;
         return "mobile".equals(this.type);
     }
+
+    public boolean isSkipped() {
+        return "skipped".equals(this.type);
+    }
 }
